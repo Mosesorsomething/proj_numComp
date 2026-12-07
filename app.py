@@ -6,11 +6,13 @@ from unittest.mock import patch
 import b_diff          # angel's code
 import integration     # prem's code
 
+# Used streamlit for a simple website in Python.
+
 st.set_page_config(page_title="Numerical Calculus", layout="wide")
 st.title("Numerical Differentiation & Integration")
 st.caption("Enter a table of data, then differentiate or integrate it.")
 
-# ---------------- Data table (shared by both tabs) ----------------
+#  Data table (shared by both tabs) 
 st.sidebar.header("Data table")
 default = pd.DataFrame({"x": [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
                         "f(x)": [0.0, 0.25, 1.0, 2.25, 4.0, 6.25, 9.0]})
