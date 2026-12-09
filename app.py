@@ -58,20 +58,21 @@ with tab_d:
 
 # ---------------- Integration ----------------
 with tab_i:
-    steps = np.diff(x)
-    uniform = np.allclose(steps, steps[0])
-    h_int = float(steps[0])
-    if uniform:
-        st.write(f"Uniform spacing detected: h = {h_int:g}")
-    else:
-        st.error("Trapezoidal and Simpson (as written) need evenly spaced x-values.")
-
+    h = st.number_input("Step h", value=0.5, min_value=1e-9, format="%.6f", key="integration_h")
+    needed_values = np.arange(x[0],x[-1]+h,h)
+    missing = ~np.isin(needed_values,x)
+    new_f = np.concat((f,[integration.check_lagrange(i,x,f)[1] for i in np.compress(missing,needed_values)]))
+    new_x = np.concat((x,needed_values[missing]))
+    indices = np.argsort(new_x) # proper order
+    new_missing = np.isin(new_x[indices],needed_values)
+    print(repr(h),repr(x),repr(f),missing,new_missing,needed_values,new_x[indices],new_f[indices])
+    # breakpoint()
     imethod = st.radio("Method", ["Trapezoidal", "Simpson 1/3"], horizontal=True)
 
-    if st.button("Compute integral", type="primary", disabled=not uniform):
-        if imethod == "Simpson 1/3" and len(x) % 2 == 0:
+    if st.button("Compute integral", type="primary"):
+        if imethod == "Simpson 1/3" and len(needed_values) % 2 == 0:
             st.error("Simpson needs an odd number of points (an even number of intervals).")
         else:
             fn = integration.Trapezoidal if imethod == "Trapezoidal" else integration.Simpson
-            val = fn(h_int, (x, f))
+            val = fn(h, (new_x[indices][new_missing], new_f[indices][new_missing]))
             st.success(f"∫ f(dx) from {x[0]:g} to {x[-1]:g} ≈ {val:.6f}")
