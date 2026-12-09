@@ -8,9 +8,9 @@ import integration     # prem's code
 
 # Used streamlit for a simple website in Python.
 
-st.set_page_config(page_title="Numerical Calculus", layout="wide")
+st.set_page_config(page_title="Project 4 Website", layout="wide")
 st.title("Numerical Differentiation & Integration")
-st.caption("Enter a table of data, then differentiate or integrate it.")
+st.caption("Project by Prem Rohilla, Moses Hernandez, and Angel Baez.")
 
 #  Data table (shared by both tabs) 
 st.sidebar.header("Data table")
@@ -25,9 +25,9 @@ if len(x) < 2:
     st.warning("Enter at least 2 data points in the sidebar.")
     st.stop()
 
-st.line_chart(df.set_index("x"))
+st.line_chart(df.set_index("x")) # create chart
 
-tab_d, tab_i = st.tabs(["Differentiation", "Integration"])
+tab_d, tab_i = st.tabs(["Differentiation", "Integration"]) #create tabs to separate projects
 
 # ---------------- Differentiation ----------------
 with tab_d:
@@ -43,7 +43,7 @@ with tab_d:
             "3-point Forward Difference",
             "3-point Centered Difference"].index(method) + 1
 
-    interp_name = st.radio("Interpolation for missing f values (Lagrange)",
+    interp_name = st.radio("Choose your Lagrange Interpolation:",
                            ["Quadratic", "Cubic"], horizontal=True)
     interp = 1 if interp_name == "Quadratic" else 2
 
@@ -59,12 +59,17 @@ with tab_d:
 # ---------------- Integration ----------------
 with tab_i:
     h = st.number_input("Step h", value=0.5, min_value=1e-9, format="%.6f", key="integration_h")
-    needed_values = np.arange(x[0],x[-1]+h,h)
+    A_range = st.number_input("Integral Start:", value=x[0], format="%.6f", key="start_range")
+    B_range = st.number_input("Integral End:", value=x[-1], min_value=1e-1, format="%.6f", key="end_range")
+    needed_values = np.arange(A_range,B_range+h,h)
     missing = ~np.isin(needed_values,x)
-    new_f = np.concat((f,[integration.check_lagrange(i,x,f)[1] for i in np.compress(missing,needed_values)]))
+    interp_name_v = st.radio("Choose your lagrange Interpolation:",
+                           ["Quadratic", "Cubic"], horizontal=True)
+    interp_v = 2 if interp_name_v == "Quadratic" else 3
+    new_f = np.concat((f,[integration.check_lagrange(i,x,f,interp_v)[1] for i in np.compress(missing,needed_values)]))
     new_x = np.concat((x,needed_values[missing]))
     indices = np.argsort(new_x) # proper order
-    new_missing = np.isin(new_x[indices],needed_values)
+    new_missing = np.isin(new_x[indices],needed_values) # Checks if each element is apparent in new_missing.
     print(repr(h),repr(x),repr(f),missing,new_missing,needed_values,new_x[indices],new_f[indices])
     # breakpoint()
     imethod = st.radio("Method", ["Trapezoidal", "Simpson 1/3"], horizontal=True)
@@ -75,4 +80,4 @@ with tab_i:
         else:
             fn = integration.Trapezoidal if imethod == "Trapezoidal" else integration.Simpson
             val = fn(h, (new_x[indices][new_missing], new_f[indices][new_missing]))
-            st.success(f"∫ f(dx) from {x[0]:g} to {x[-1]:g} ≈ {val:.6f}")
+            st.success(f"∫ f(dx) from {A_range:g} to {B_range:g} ≈ {val:.6f}")

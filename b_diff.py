@@ -26,7 +26,7 @@ def Derivative(x, f, h, flag, interp):
 
  
 
-    print('Enter the point where you want the derivative (x0)') 
+    #print('Enter the point where you want the derivative (x0)') 
 
     x0 = float(input('x0 = '))                      # User enters the point where the derivative is to be evaluated 
 

@@ -24,11 +24,11 @@ def lagrange(val, define_vec, y_val):
     err = multip_term / factorial(n + 1)
     return err, interpolated_val
 
-def check_lagrange(deriv_val, vec_x, vec_y):
-    """Quadratic (3-point) Lagrange interpolation of vec_y at deriv_val."""
+def check_lagrange(deriv_val, vec_x, vec_y,numPoints):
+    # can alternate between quadratic or cubic interpolation (2, 3 (or any other number, but for sake of this project just cube/quad))
     vec_x = np.asarray(vec_x, dtype=float)
     vec_y = np.asarray(vec_y, dtype=float)
-
+    # numPoints = 2;
     # don't interpolate values that already exist.
     matches = np.flatnonzero(vec_x == deriv_val)
     if matches.size > 0:
@@ -40,15 +40,13 @@ def check_lagrange(deriv_val, vec_x, vec_y):
         col = greater[0]
     else:
         col = len(vec_x)
-    start = max(0, col - 2)
+    start = max(0, col - numPoints)
     #track the ending to make sure we dont go out of bounds
-    end = min(len(vec_x) - 1, start + 2)
+    end = min(len(vec_x) - 1, start + numPoints)
     # cubic interpolation (might change)
-    start = end - 2                        
-
+    start = end - numPoints                        
     x_pts = vec_x[start:end + 1]         
     y_pts = vec_y[start:end + 1]
-
     return lagrange(deriv_val, x_pts, y_pts)
 
 # human translated from BQN
