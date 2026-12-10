@@ -15,8 +15,8 @@ st.caption("Project by Prem Rohilla, Moses Hernandez, and Angel Baez.")
 #  Data table (shared by both tabs) 
 st.sidebar.header("Data table")
 #Use dataframe by default to store function y = x^2.
-default = pd.DataFrame({"x": [1, 2, 3, 4, 5, 6, 7],
-                        "f(x)": [1, 4, 9, 16, 25, 36, 49]})
+default = pd.DataFrame({"x": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0],
+                        "f(x)": [1.0, 4.0, 9.0, 16.0, 25.0, 36.0, 49.0]})
 df = st.sidebar.data_editor(default, num_rows="dynamic", width='stretch')
 df = df.dropna().sort_values("x").reset_index(drop=True)
 x = df["x"].to_numpy(dtype=float)
